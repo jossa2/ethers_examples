@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MetaMask Transaction Tester</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 600px;
+      width: 100%;
+      padding: 30px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 5px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .status {
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .status.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    .status.warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+
+    .status.loading {
+      background: #e7f3ff;
+      color: #004085;
+      border: 1px solid #b3d9ff;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #e0e0e0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #d0d0d0;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary:disabled {
+      background: #f0f0f0;
+      color: #999;
+      cursor: not-allowed;
+    }
+
+    .section {
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 13px;
+    }
+
+    .info-item:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: #666;
+      font-weight: 500;
+    }
+
+    .info-value {
+      color: #333;
+      font-weight: 600;
+      word-break: break-all;
+      text-align: right;
+      flex: 1;
+      margin-left: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 13px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-hint {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .transaction-history {
+      margin-top: 20px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .tx-item {
+      padding: 10px;
+      background: white;
+      border-left: 3px solid #667eea;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .tx-item.success {
+      border-left-color: #28a745;
+      background: #f0f8f4;
+    }
+
+    .tx-item.error {
+      border-left-color: #dc3545;
+      background: #f8f0f0;
+    }
+
+    .tx-hash {
+      font-family: 'Courier New', monospace;
+      word-break: break-all;
+      color: #667eea;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .copied {
+      font-size: 11px;
+      color: #28a745;
+      margin-left: 5px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .not-connected {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🦊 MetaMask Tester</h1>
+      <p class="subtitle">Test MetaMask connections and send transactions</p>
+    </header>
+
+    <div id="status" class="status"></div>
+
+    <div class="buttons">
+      <button id="connectBtn" class="btn-primary" onclick="connectMetaMask()">Connect MetaMask</button>
+      <button id="disconnectBtn" class="btn-secondary" onclick="disconnectWallet()" disabled>Disconnect</button>
+    </div>
+
+    <div id="connectedContent" class="not-connected">
+      <!-- Network & Account Info -->
+      <div class="section">
+        <div class="section-title">📡 Network Info</div>
+        <div class="info-item">
+          <span class="info-label">Network:</span>
+          <span class="info-value" id="networkName">-</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Chain ID:</span>
+          <span class="info-value" id="chainId">-</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Latest Block:</span>
+          <span class="info-value" id="blockNumber">-</span>
+        </div>
+      </div>
+
+      <!-- Account Info -->
+      <div class="section">
+        <div class="section-title">👤 Connected Account</div>
+        <div class="info-item">
+          <span class="info-label">Address:</span>
+          <span class="info-value" id="accountAddress">-</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Balance:</span>
+          <span class="info-value" id="accountBalance">-</span>
+        </div>
+        <div class="info-item" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ddd;">
+          <span class="info-label">View Tokens:</span>
+          <a href="assets.html" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 600;">
+            🪙 View All Tokens →
+          </a>
+        </div>
+      </div>
+
+      <!-- Send Transaction Form -->
+      <div class="section">
+        <div class="section-title">💸 Send Transaction</div>
+        <form id="txForm" onsubmit="sendTransaction(event)">
+          <div class="form-group">
+            <label for="recipientAddr">Recipient Address</label>
+            <input type="text" id="recipientAddr" placeholder="0x..." required>
+            <div class="form-hint">Must be a valid Ethereum address</div>
+          </div>
+
+          <div class="form-group">
+            <label for="amountEth">Amount (ETH)</label>
+            <input type="number" id="amountEth" placeholder="0.1" step="0.0001" min="0" required>
+            <div class="form-hint">Enter amount in ETH (will be converted to Wei)</div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%;">Send Transaction</button>
+        </form>
+      </div>
+
+      <!-- Transaction History -->
+      <div class="section">
+        <div class="section-title">📋 Transaction History</div>
+        <div id="txHistory" class="transaction-history">
+          <p style="text-align: center; color: #999; font-size: 13px;">No transactions yet</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ethers } from "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.min.js";
+
+    // Global state
+    let provider = null;
+    let signer = null;
+    let currentAccount = null;
+    let transactions = [];
+
+    // Session storage keys
+    const SESSION_KEY = 'metamask_session';
+
+    // UI Elements
+    const connectBtn = document.getElementById('connectBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
+    const statusEl = document.getElementById('status');
+    const connectedContent = document.getElementById('connectedContent');
+
+    // Status message helper
+    function showStatus(message, type = 'info') {
+      statusEl.textContent = message;
+      statusEl.className = `status show ${type}`;
+      if (type === 'error' || type === 'success') {
+        setTimeout(() => {
+          statusEl.classList.remove('show');
+        }, 5000);
+      }
+    }
+
+    // Update UI based on connection state
+    function updateUI(connected) {
+      if (connected) {
+        connectBtn.disabled = true;
+        disconnectBtn.disabled = false;
+        connectedContent.classList.remove('not-connected');
+      } else {
+        connectBtn.disabled = false;
+        disconnectBtn.disabled = true;
+        connectedContent.classList.add('not-connected');
+        currentAccount = null;
+      }
+    }
+
+    // Detect MetaMask specifically
+    function getMetaMaskProvider() {
+      const { ethereum } = window;
+      
+      if (ethereum?.isMetaMask) {
+        return ethereum;
+      }
+
+      // For Brave and other browsers with multiple providers
+      if (window.ethereum?.providers?.length) {
+        return window.ethereum.providers.find(p => p.isMetaMask);
+      }
+
+      return null;
+    }
+
+    // Connect to MetaMask
+    window.connectMetaMask = async function() {
+      try {
+        const ethereumProvider = getMetaMaskProvider();
+        
+        if (!ethereumProvider) {
+          const message = window.ethereum 
+            ? '❌ MetaMask not found. You may need to enable it in your browser settings, or switch the active wallet provider to MetaMask.'
+            : '❌ MetaMask not detected! Please install the MetaMask extension.';
+          showStatus(message, 'error');
+          console.warn('Available ethereum object:', window.ethereum);
+          return;
+        }
+
+        showStatus('🔄 Connecting to MetaMask...', 'loading');
+
+        // Request account access
+        const accounts = await ethereumProvider.request({ 
+          method: 'eth_requestAccounts' 
+        });
+
+        if (!accounts || accounts.length === 0) {
+          showStatus('❌ No accounts found', 'error');
+          return;
+        }
+
+        // Create provider and signer
+        provider = new ethers.BrowserProvider(ethereumProvider);
+        signer = await provider.getSigner();
+        currentAccount = accounts[0];
+
+        // Get network info
+        const network = await provider.getNetwork();
+        const balance = await provider.getBalance(currentAccount);
+        const block = await provider.getBlock('latest');
+
+        // Update UI
+        document.getElementById('networkName').textContent = network.name || `Chain ${network.chainId}`;
+        document.getElementById('chainId').textContent = network.chainId;
+        document.getElementById('blockNumber').textContent = block.number;
+        document.getElementById('accountAddress').textContent = currentAccount;
+        document.getElementById('accountBalance').textContent = ethers.formatEther(balance) + ' ETH';
+
+        updateUI(true);
+        showStatus(`✅ Connected! Account: ${currentAccount.slice(0, 6)}...${currentAccount.slice(-4)}`, 'success');
+
+        // Save session
+        saveSession();
+
+        // Listen for account/network changes
+        ethereumProvider.on('accountsChanged', () => {
+          disconnectWallet();
+          showStatus('Account changed. Please reconnect.', 'info');
+        });
+
+        ethereumProvider.on('chainChanged', () => {
+          window.location.reload();
+        });
+
+      } catch (error) {
+        console.error('Connection error:', error);
+        showStatus(`❌ Connection failed: ${error.message}`, 'error');
+        updateUI(false);
+      }
+    };
+
+    // Disconnect wallet
+    window.disconnectWallet = function() {
+      provider = null;
+      signer = null;
+      currentAccount = null;
+      updateUI(false);
+      showStatus('👋 Disconnected from MetaMask', 'info');
+      
+      // Clear session
+      clearSession();
+      
+      // Clear form
+      document.getElementById('txForm').reset();
+    };
+
+    // Send transaction
+    window.sendTransaction = async function(event) {
+      event.preventDefault();
+
+      if (!signer || !currentAccount) {
+        showStatus('❌ Please connect to MetaMask first', 'error');
+        return;
+      }
+
+      try {
+        const recipientAddr = document.getElementById('recipientAddr').value.trim();
+        const amountEth = document.getElementById('amountEth').value;
+
+        // Validate address
+        if (!ethers.isAddress(recipientAddr)) {
+          showStatus('❌ Invalid recipient address', 'error');
+          return;
+        }
+
+        // Validate amount
+        const amountWei = ethers.parseEther(amountEth);
+        if (amountWei <= 0n) {
+          showStatus('❌ Amount must be greater than 0', 'error');
+          return;
+        }
+
+        // Check balance
+        const balance = await provider.getBalance(currentAccount);
+        if (balance < amountWei) {
+          showStatus(`❌ Insufficient balance! Available: ${ethers.formatEther(balance)} ETH`, 'warning');
+          return;
+        }
+
+        showStatus(`🔄 Sending ${amountEth} ETH to ${recipientAddr.slice(0, 6)}...`, 'loading');
+
+        // Send transaction
+        const tx = await signer.sendTransaction({
+          to: recipientAddr,
+          value: amountWei
+        });
+
+        showStatus(`⏳ Transaction submitted! Hash: ${tx.hash.slice(0, 10)}...`, 'info');
+
+        // Add to history
+        addTransaction(tx.hash, recipientAddr, amountEth, 'pending');
+
+        // Wait for confirmation
+        const receipt = await tx.wait();
+
+        if (receipt && receipt.status === 1) {
+          showStatus(`✅ Transaction confirmed! Block: ${receipt.blockNumber}`, 'success');
+          updateTransaction(tx.hash, 'success', receipt.blockNumber);
+          
+          // Update balance
+          const newBalance = await provider.getBalance(currentAccount);
+          document.getElementById('accountBalance').textContent = ethers.formatEther(newBalance) + ' ETH';
+        } else {
+          showStatus('❌ Transaction failed!', 'error');
+          updateTransaction(tx.hash, 'error');
+        }
+
+        // Clear form
+        document.getElementById('txForm').reset();
+
+      } catch (error) {
+        console.error('Transaction error:', error);
+        showStatus(`❌ Error: ${error.message}`, 'error');
+      }
+    };
+
+    // Add transaction to history
+    function addTransaction(hash, to, amount, status) {
+      transactions.unshift({ hash, to, amount, status, time: new Date() });
+      renderTransactionHistory();
+    }
+
+    // Update transaction status
+    function updateTransaction(hash, status, blockNumber = null) {
+      const tx = transactions.find(t => t.hash === hash);
+      if (tx) {
+        tx.status = status;
+        tx.blockNumber = blockNumber;
+        renderTransactionHistory();
+      }
+    }
+
+    // Render transaction history
+    function renderTransactionHistory() {
+      const historyEl = document.getElementById('txHistory');
+      
+      if (transactions.length === 0) {
+        historyEl.innerHTML = '<p style="text-align: center; color: #999; font-size: 13px;">No transactions yet</p>';
+        return;
+      }
+
+      historyEl.innerHTML = transactions.map(tx => `
+        <div class="tx-item ${tx.status}">
+          <div style="margin-bottom: 4px;">
+            <strong>${tx.amount} ETH</strong> to ${tx.to.slice(0, 10)}...
+          </div>
+          <div>
+            Hash: <span class="tx-hash" onclick="copyToClipboard('${tx.hash}')">${tx.hash.slice(0, 16)}...</span>
+          </div>
+          <div style="color: #999; margin-top: 4px;">
+            ${tx.status === 'pending' ? '⏳ Pending' : (tx.status === 'success' ? '✅ Confirmed' : '❌ Failed')}
+            ${tx.blockNumber ? ` (Block: ${tx.blockNumber})` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Copy to clipboard
+    window.copyToClipboard = function(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const copied = event.target.parentElement;
+        const oldText = copied.textContent;
+        copied.innerHTML = oldText + ' <span class="copied">✓ Copied!</span>';
+        setTimeout(() => {
+          copied.innerHTML = oldText;
+        }, 2000);
+      });
+    };
+
+    // Save session to storage
+    function saveSession() {
+      if (currentAccount) {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          account: currentAccount,
+          timestamp: Date.now()
+        }));
+      }
+    }
+
+    // Load session from storage
+    async function loadSession() {
+      try {
+        const sessionData = sessionStorage.getItem(SESSION_KEY);
+        if (!sessionData) return false;
+
+        const { account, timestamp } = JSON.parse(sessionData);
+        
+        // Optional: expire session after 24 hours
+        const expiryTime = 24 * 60 * 60 * 1000;
+        if (Date.now() - timestamp > expiryTime) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return false;
+        }
+
+        const ethereumProvider = getMetaMaskProvider();
+        if (!ethereumProvider) return false;
+
+        // Check if account is still accessible
+        const accounts = await ethereumProvider.request({ 
+          method: 'eth_accounts' 
+        });
+
+        if (!accounts || !accounts.includes(account)) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return false;
+        }
+
+        // Reconnect silently
+        provider = new ethers.BrowserProvider(ethereumProvider);
+        signer = await provider.getSigner();
+        currentAccount = account;
+
+        // Get network info
+        const network = await provider.getNetwork();
+        const balance = await provider.getBalance(currentAccount);
+        const block = await provider.getBlock('latest');
+
+        // Update UI
+        document.getElementById('networkName').textContent = network.name || `Chain ${network.chainId}`;
+        document.getElementById('chainId').textContent = network.chainId;
+        document.getElementById('blockNumber').textContent = block.number;
+        document.getElementById('accountAddress').textContent = currentAccount;
+        document.getElementById('accountBalance').textContent = ethers.formatEther(balance) + ' ETH';
+
+        updateUI(true);
+        showStatus(`✅ Reconnected! Account: ${currentAccount.slice(0, 6)}...${currentAccount.slice(-4)}`, 'success');
+
+        // Listen for account/network changes
+        ethereumProvider.on('accountsChanged', () => {
+          disconnectWallet();
+          showStatus('Account changed. Please reconnect.', 'info');
+        });
+
+        ethereumProvider.on('chainChanged', () => {
+          window.location.reload();
+        });
+
+        return true;
+      } catch (error) {
+        console.warn('Session restore failed:', error);
+        sessionStorage.removeItem(SESSION_KEY);
+        return false;
+      }
+    }
+
+    // Clear session
+    function clearSession() {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+
+    // Initialize UI
+    async function init() {
+      updateUI(false);
+      // Try to restore session on page load
+      await loadSession();
+    }
+
+    init();
+  </script>
+</body>
+</html>

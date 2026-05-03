@@ -1,0 +1,82 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "C:\\Users\\ze\\ethers_examples\\arbitrage-bot\\contracts\\ArbitrageExecutor.sol": {
+      "lastModificationDate": 1776273281079,
+      "contentHash": "5238b653da26def0f1b34bd8025b8fd9",
+      "sourceName": "contracts/ArbitrageExecutor.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "ArbitrageExecutor",
+        "IERC20"
+      ]
+    },
+    "C:\\Users\\ze\\ethers_examples\\arbitrage-bot\\contracts\\ArbitrageExecutorWithFlashLoan.sol": {
+      "lastModificationDate": 1776148203983,
+      "contentHash": "47a8a476335c8a13d3f9e9e00f438f1f",
+      "sourceName": "contracts/ArbitrageExecutorWithFlashLoan.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./ArbitrageExecutor.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "ArbitrageExecutorWithFlashLoan",
+        "IFlashLoanReceiver",
+        "IPool"
+      ]
+    }
+  }
+}
